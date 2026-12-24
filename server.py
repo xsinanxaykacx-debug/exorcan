@@ -36,12 +36,8 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 with get_connection(DB_PATH) as conn:
                     conn.execute("SELECT 1").fetchone()
-                self.send_json({
-                    "status": "ok",
-                    "database": "connected",
-                    "collector": "not_configured",
-                    "data_mode": "real_data_only",
-                })
+                self.send_json({"status": "ok", "database": "connected",
+                                "collector": "not_configured", "data_mode": "real_data_only"})
             except Exception as exc:
                 self.send_json({"status": "error", "database": "unavailable",
                                 "error": str(exc)}, 503)
@@ -49,28 +45,29 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == "/api/overview":
             with get_connection(DB_PATH) as conn:
-                matches = conn.execute("SELECT COUNT(*) FROM matches").fetchone()[0]
-                observations = conn.execute(
-                    "SELECT COUNT(*) FROM odds_observations"
-                ).fetchone()[0]
-                errors = conn.execute(
-                    "SELECT COUNT(*) FROM collection_errors"
-                ).fetchone()[0]
-            self.send_json({"matches": matches, "odds_observations": observations,
-                            "collection_errors": errors})
+                counts = {
+                    "matches": conn.execute("SELECT COUNT(*) FROM matches").fetchone()[0],
+                    "odds_observations": conn.execute("SELECT COUNT(*) FROM odds_observations").fetchone()[0],
+                    "collection_errors": conn.execute("SELECT COUNT(*) FROM collection_errors").fetchone()[0],
+                }
+            self.send_json(counts)
             return
 
         if path == "/api/matches":
-            self.send_json({"items": [], "count": 0,
-                            "message": "Henüz gerçek maç kaydı bulunmuyor."})
+            with get_connection(DB_PATH) as conn:
+                rows = conn.execute(
+                    """SELECT id, home_name, away_name, competition_name,
+                              scheduled_at_utc, status
+                       FROM matches ORDER BY scheduled_at_utc DESC, id DESC LIMIT 100"""
+                ).fetchall()
+            self.send_json({"items": [dict(row) for row in rows], "count": len(rows)})
             return
 
         if path == "/" or path == "/index.html":
             self.serve_file(STATIC / "index.html")
             return
 
-        relative = path.lstrip("/")
-        target = (STATIC / relative).resolve()
+        target = (STATIC / path.lstrip("/")).resolve()
         if STATIC.resolve() not in target.parents or not target.is_file():
             self.send_json({"error": "not_found"}, 404)
             return
