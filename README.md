@@ -18,10 +18,10 @@ Open http://127.0.0.1:8766
 - Modular browser UI (HTML, CSS, ES modules).
 - Local HTTP API and SQLite database.
 - Explicit health and data-availability states.
-- Append-only odds observation and raw-payload storage schema.
+- `POST /api/ingest`: validated normalized provider snapshots; every observation is append-only.\n- `POST /api/collection-errors`: stores HTTP status, response body, endpoint and error.\n- `GET /api/matches`, `/api/matches/{id}/odds`, `/api/analysis/movements`.\n- Raw payload SHA-256 and original bytes are retained per capture.
 - No generated/demo match data and no silent fallback behavior.
 
-The upstream collector is deliberately not enabled until source transport, event identity, and update cadence have been verified. Empty data views mean no real records have been collected.
+The upstream polling/WebSocket collector is not yet enabled: transport, event identity mapping and update cadence still require source verification. The ingestion API is operational, but only explicitly submitted real provider snapshots are stored. Empty data views mean no real records have been collected. Never submit generated/demo values to the ingestion API.
 
 ## Project layout
 
