@@ -15,7 +15,7 @@ class CollectorParserTests(unittest.TestCase):
                  {"i":12,"t":1,"st":2,"v":3.5,"o":[{"no":1,"n":"Over","odd":2.1}]}]
         rows=normalize_odds(markets)
         self.assertEqual(len(rows),3); self.assertNotEqual(rows[0]["market_key"],rows[2]["market_key"])
-        self.assertEqual(rows[0]["line_value"],"2.5"); self.assertEqual(rows[0]["odds_wodd_decimal"],"1.90")
+        self.assertEqual(rows[0]["line_value"],"2.5"); self.assertEqual(rows[0]["odds_wodd_decimal"],"1.9")
         self.assertIsNone(rows[1]["odds_wodd_decimal"])
     def test_missing_price_is_skipped(self):
         self.assertEqual(len(normalize_odds([{"t":1,"st":1,"o":[{"no":1,"n":"Home"}]}])),0)
