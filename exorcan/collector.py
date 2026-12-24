@@ -121,6 +121,17 @@ def main():
     p.add_argument("--db",default="data/exorcan.sqlite3"); p.add_argument("--interval",type=float,default=15)
     p.add_argument("--timeout",type=float,default=15); p.add_argument("--once",action="store_true")
     a=p.parse_args(); db=Path(a.db).resolve(); initialize_database(db)
-    if a.once: print(json.dumps(collect_once(db,a.timeout),ensure_ascii=False))
-    else: run(db,a.interval,a.timeout)
+    if a.once:
+        try:
+            print(json.dumps(collect_once(db,a.timeout),ensure_ascii=False))
+        except SourceRequestError as exc:
+            record_collection_error(db,"iddaa",exc.endpoint,str(exc),exc.status,exc.body)
+            print(json.dumps({"error":str(exc),"http_status":exc.status},ensure_ascii=False))
+            raise SystemExit(2)
+        except Exception as exc:
+            record_collection_error(db,"iddaa",EVENTS,str(exc),None,"")
+            print(json.dumps({"error":type(exc).__name__+": "+str(exc)},ensure_ascii=False))
+            raise SystemExit(2)
+    else:
+        run(db,a.interval,a.timeout)
 if __name__=="__main__": main()
