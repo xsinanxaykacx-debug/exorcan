@@ -5,4 +5,3 @@ async function request(path) {
 }
 export const getHealth = () => request("/api/health");
 export const getOverview = () => request("/api/overview");
-export const getMatches = () => request("/api/matches");
