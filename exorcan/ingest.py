@@ -63,10 +63,22 @@ def ingest_snapshot(db_path, document: dict[str, Any]) -> dict[str, int]:
           document.get("content_type","application/json"),digest,raw)).lastrowid
         existing = conn.execute("SELECT match_id FROM provider_events WHERE provider=? AND provider_event_id=?",
           (provider,event_id)).fetchone()
+        requested_match_id = document.get("internal_match_id")
+        if requested_match_id is not None and (not isinstance(requested_match_id, int) or requested_match_id <= 0):
+            raise IngestError("internal_match_id pozitif tam sayı olmalı")
         if existing:
             match_id = existing["match_id"]
+            if requested_match_id is not None and requested_match_id != match_id:
+                raise IngestError("Bu sağlayıcı etkinliği farklı bir iç maç kaydına bağlı")
             conn.execute("UPDATE matches SET home_name=?,away_name=?,competition_name=?,status=? WHERE id=?",
               (home,away,competition,status,match_id))
+        elif requested_match_id is not None:
+            found = conn.execute("SELECT id FROM matches WHERE id=?", (requested_match_id,)).fetchone()
+            if not found:
+                raise IngestError("internal_match_id bulunamadı")
+            match_id = requested_match_id
+            conn.execute("INSERT INTO provider_events(match_id,provider,provider_event_id) VALUES(?,?,?)",
+              (match_id,provider,event_id))
         else:
             match_id = conn.execute("""INSERT INTO matches(home_name,away_name,competition_name,status,created_at_utc)
               VALUES(?,?,?,?,?)""", (home,away,competition,status,captured)).lastrowid

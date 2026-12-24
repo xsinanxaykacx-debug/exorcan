@@ -19,9 +19,15 @@ class IngestTests(unittest.TestCase):
             self.assertEqual(c.execute("SELECT COUNT(*) FROM matches").fetchone()[0],1)
             self.assertEqual(c.execute("SELECT COUNT(*) FROM odds_observations").fetchone()[0],2)
             self.assertEqual(c.execute("SELECT COUNT(*) FROM raw_payloads").fetchone()[0],2)
-    def test_provider_ids_are_namespaced(self):
-        ingest_snapshot(self.db,self.snapshot()); d=self.snapshot(); d["provider"]="sportradar"; ingest_snapshot(self.db,d)
-        with get_connection(self.db) as c: self.assertEqual(c.execute("SELECT COUNT(*) FROM matches").fetchone()[0],2)
+    def test_provider_events_can_share_one_internal_match(self):
+        first=ingest_snapshot(self.db,self.snapshot())
+        other=self.snapshot(); other["provider"]="sportradar"; other["provider_event_id"]="sr-abc"
+        other["internal_match_id"]=first["match_id"]
+        second=ingest_snapshot(self.db,other)
+        self.assertEqual(first["match_id"],second["match_id"])
+        with get_connection(self.db) as c:
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM matches").fetchone()[0],1)
+            self.assertEqual(c.execute("SELECT COUNT(*) FROM provider_events").fetchone()[0],2)
     def test_invalid_odds_writes_nothing(self):
         with self.assertRaises(IngestError): ingest_snapshot(self.db,self.snapshot("1.0"))
         with get_connection(self.db) as c:
