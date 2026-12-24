@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e14">
+  <title>EXORCAN — Canlı Veri ve Analiz</title>
+  <link rel="stylesheet" href="/styles/tokens.css">
+  <link rel="stylesheet" href="/styles/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="EXORCAN ana sayfa">
+        <span class="brand-mark">E</span><span>EXORCAN</span>
+      </a>
+      <div class="nav-label">ÇALIŞMA ALANI</div>
+      <a class="nav-item active" href="#overview"><span>◫</span> Genel Bakış</a>
+      <a class="nav-item" href="#matches"><span>⌁</span> Maçlar</a>
+      <a class="nav-item disabled" aria-disabled="true"><span>↗</span> Oran Hareketleri</a>
+      <a class="nav-item disabled" aria-disabled="true"><span>▦</span> Dakika Matrisi</a>
+      <a class="nav-item disabled" aria-disabled="true"><span>⌕</span> Analiz</a>
+      <div class="sidebar-bottom">
+        <div class="connection"><i id="connection-dot"></i><span id="connection-text">Bağlantı kontrol ediliyor</span></div>
+        <div class="version">EXORCAN <span>0.1.0</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">FOOTBALL DATA INTELLIGENCE</div><h1>Genel Bakış</h1></div>
+        <div class="topbar-right"><span class="live-indicator"><i></i> CANLI VERİ</span><button id="refresh-button" class="icon-button" title="Yenile">↻</button></div>
+      </header>
+      <section class="notice">
+        <div class="notice-icon">i</div>
+        <div><strong>Veri toplama henüz etkin değil</strong><p>Kaynak bağlantıları ve canlı güncelleme davranışı doğrulanmadan veri toplayıcı başlatılmaz. Ekranda örnek veya üretilmiş maç verisi gösterilmez.</p></div>
+      </section>
+      <section class="metrics" aria-label="Veri özeti">
+        <article class="metric-card"><div class="metric-label">KAYITLI MAÇ</div><div class="metric-value" id="matches-count">—</div><div class="metric-foot">Gerçek veritabanı kayıtları</div></article>
+        <article class="metric-card"><div class="metric-label">ORAN GÖZLEMİ</div><div class="metric-value" id="odds-count">—</div><div class="metric-foot">Zaman damgalı değişimler</div></article>
+        <article class="metric-card"><div class="metric-label">TOPLAMA HATASI</div><div class="metric-value" id="errors-count">—</div><div class="metric-foot">Kaydedilmiş kaynak hataları</div></article>
+        <article class="metric-card status-card"><div class="metric-label">TOPLAYICI</div><div class="metric-value status-value" id="collector-status">KAPALI</div><div class="metric-foot">Kaynak doğrulaması bekleniyor</div></article>
+      </section>
+      <section class="content-panel" id="matches">
+        <div class="panel-heading"><div><div class="eyebrow">VERİ AKIŞI</div><h2>Son maç kayıtları</h2></div><span class="subtle" id="match-total">0 kayıt</span></div>
+        <div class="empty-state"><div class="empty-symbol">⌁</div><h3>Henüz maç verisi yok</h3><p>Gerçek kaynak bağlantısı doğrulanıp veri toplama başlatıldığında maçlar burada listelenecek.</p></div>
+      </section>
+      <footer>EXORCAN <span>·</span> Yerel veri istasyonu <span>·</span> <span id="updated-at">Henüz güncellenmedi</span></footer>
+    </main>
+  </div>
+  <script type="module" src="/scripts/app.js"></script>
+</body>
+</html>

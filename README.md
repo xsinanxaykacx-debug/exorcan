@@ -1,30 +1,39 @@
 # EXORCAN
 
-Independent football live-data collection and analysis platform.
+EXORCAN is an independent football live-data collection and analysis application.
 
-EXORCAN is a new project. It does not embed, import, or depend on the source code, UI, database, or runtime architecture of CANORAN or any other existing project.
+## Run on Windows
 
-## Project principles
+Requirements: Python 3.12 or newer. Runtime uses only the Python standard library.
 
-- Collect only data received from real upstream responses.
-- Preserve every observed odds change with its own capture timestamp; never overwrite earlier movements.
-- Keep provider event identifiers and internal match identity explicit and auditable.
-- Store raw source payloads alongside normalized records so parsing can be reviewed and corrected.
-- Log request failures with endpoint, HTTP status, response body (subject to safe size limits), and capture time. Never turn failures into synthetic data.
-- Make collection cadence configurable and measure it rather than assuming an update frequency.
-- Keep the application on the `main` branch.
+```powershell
+git pull --ff-only
+.\run.ps1
+```
 
-## Initial development sequence
+Open http://127.0.0.1:8766
 
-1. Verify live and prematch data endpoints and their update behavior.
-2. Define the canonical match, market, outcome, score, event, statistics, and odds-history schema.
-3. Implement a fault-tolerant collector and deterministic parser with tests based on captured real payloads.
-4. Build the analysis API and query layer.
-5. Build the live dashboard, match detail, odds movement history, minute matrix, and analysis interface.
-6. Run end-to-end tests against real upstream responses before enabling continuous collection.
+## Current scope
 
-## Current status
+- Modular browser UI (HTML, CSS, ES modules).
+- Local HTTP API and SQLite database.
+- Explicit health and data-availability states.
+- Append-only odds observation and raw-payload storage schema.
+- No generated/demo match data and no silent fallback behavior.
 
-Repository initialized. Data-source discovery is in progress. No production collector, database, or UI is claimed to exist yet.
+The upstream collector is deliberately not enabled until source transport, event identity, and update cadence have been verified. Empty data views mean no real records have been collected.
 
-See [Data-source discovery](docs/data-source-discovery.md).
+## Project layout
+
+- `server.py`: local HTTP server and API routes.
+- `exorcan/database.py`: SQLite schema and connection management.
+- `static/`: modular frontend.
+- `tests/`: standard-library tests.
+- `data/`: runtime database (ignored by Git).
+- `docs/data-source-discovery.md`: source evidence and verification checklist.
+
+## Tests
+
+```powershell
+python -m unittest discover -s tests -v
+```

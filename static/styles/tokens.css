@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  --bg: #0b0e14;
+  --panel: #111722;
+  --panel-2: #151d2a;
+  --border: #222d3d;
+  --text: #e8edf5;
+  --muted: #8793a5;
+  --blue: #3987ff;
+  --green: #36c98f;
+  --amber: #e4ad55;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); }
+button, a { font: inherit; }
