@@ -69,7 +69,7 @@ def normalize_odds(markets):
         for outcome in outcomes:
             if not isinstance(outcome,dict) or outcome.get("odd") is None: continue
             key="no:"+str(outcome["no"]) if outcome.get("no") is not None else "n:"+str(outcome.get("n","unknown"))[:90]
-            rows.append({"market_key":market_key,"outcome_key":key,"line_value":None if line is None else str(line),
+            rows.append({"market_key":market_key,"outcome_key":key,"line_value":None if line is None or line == "" else str(line),
                          "odds_decimal":str(outcome["odd"]),
                          "odds_wodd_decimal":None if outcome.get("wodd") is None else str(outcome["wodd"])})
     return rows
@@ -87,7 +87,7 @@ def collect_once(db_path,timeout=15):
             if not isinstance(home,str) or not home.strip() or not isinstance(away,str) or not away.strip():
                 raise ValueError("Takım adları kaynak yanıtında eksik")
             competition=detail.get("cn") or listed.get("cn")
-            if not isinstance(competition,str): competition=None
+            if not isinstance(competition,str) or not competition.strip(): competition=None
             saved=ingest_snapshot(db_path,{"provider":"iddaa","endpoint":endpoint,"provider_event_id":event_id,
                 "home_name":home,"away_name":away,"competition_name":competition,"status":"live",
                 "captured_at_utc":now_utc(),"http_status":status,"content_type":content_type,
