@@ -2,38 +2,36 @@
 
 EXORCAN is an independent football live-data collection and analysis application.
 
-## Run on Windows
+## Run the local dashboard
+Requirements: Python 3.12 or newer; standard library only.
 
-Requirements: Python 3.12 or newer. Runtime uses only the Python standard library.
-
-```powershell
-git pull --ff-only
-.\run.ps1
-```
+    git pull --ff-only
+    .\run.ps1
 
 Open http://127.0.0.1:8766
 
-## Current scope
+## Run the live collector
+Start the dashboard in one PowerShell window. Start the collector in a second window:
 
-- Modular browser UI (HTML, CSS, ES modules).
-- Local HTTP API and SQLite database.
-- Explicit health and data-availability states.
-- `POST /api/ingest`: validated normalized provider snapshots; every observation is append-only.\n- `POST /api/collection-errors`: stores HTTP status, response body, endpoint and error.\n- `GET /api/matches`, `/api/matches/{id}/odds`, `/api/analysis/movements`.\n- Raw payload SHA-256 and original bytes are retained per capture.
-- No generated/demo match data and no silent fallback behavior.
+    .\run-collector.ps1
 
-The upstream polling/WebSocket collector is not yet enabled: transport, event identity mapping and update cadence still require source verification. The ingestion API is operational, but only explicitly submitted real provider snapshots are stored. Empty data views mean no real records have been collected. Never submit generated/demo values to the ingestion API.
+The collector polls the Iddaa live-event list and fetches each live event detail. The default interval is 15 seconds (minimum 5). Stop it with Ctrl+C. A single pass can be checked with:
 
-## Project layout
+    C:\Python314\python.exe -m exorcan.collector --once
 
-- `server.py`: local HTTP server and API routes.
-- `exorcan/database.py`: SQLite schema and connection management.
-- `static/`: modular frontend.
-- `tests/`: standard-library tests.
-- `data/`: runtime database (ignored by Git).
-- `docs/data-source-discovery.md`: source evidence and verification checklist.
+The captured Iddaa event may include a BetRadar/Sportradar event identifier (src/sei). EXORCAN stores that identifier as a separate provider-event mapping to the same internal match. This is NOT a second independent Sportradar feed: only the Iddaa HTTP endpoints are polled by this collector.
+
+## Data integrity
+- Every polling observation is append-only with a UTC capture timestamp; distinct changes within the same minute are retained.
+- Both odd and wodd source fields are retained when supplied.
+- Original response JSON is stored with SHA-256, endpoint, HTTP status and content type.
+- HTTP and parsing errors are recorded; failed requests do not create synthetic odds.
+- The collector does not claim to capture every intermediate odds movement between polls. The source WebSocket/SignalR transport still requires measured verification.
+
+## API
+- POST /api/ingest: validated normalized snapshots.
+- POST /api/collection-errors: source error evidence.
+- GET /api/matches, GET /api/matches/{id}/odds, GET /api/analysis/movements.
 
 ## Tests
-
-```powershell
-python -m unittest discover -s tests -v
-```
+    C:\Python314\python.exe -m unittest discover -s tests -v
