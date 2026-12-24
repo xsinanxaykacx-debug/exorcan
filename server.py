@@ -73,7 +73,7 @@ class Handler(BaseHTTPRequestHandler):
                 if match_id<=0: raise ValueError
             except (ValueError,IndexError): self.send_json({"error":"invalid_match_id"},400); return
             with get_connection(DB_PATH) as conn:
-                rows=conn.execute("""SELECT provider,market_key,outcome_key,line_value,odds_decimal,captured_at_utc,raw_payload_id
+                rows=conn.execute("""SELECT provider,market_key,outcome_key,line_value,odds_decimal,odds_wodd_decimal,captured_at_utc,raw_payload_id
                   FROM odds_observations WHERE match_id=? ORDER BY captured_at_utc DESC,id DESC LIMIT 5000""",(match_id,)).fetchall()
             self.send_json({"items":[dict(r) for r in rows],"count":len(rows)}); return
         if path=="/api/analysis/movements":
